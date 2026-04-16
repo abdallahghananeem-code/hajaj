@@ -1,0 +1,26 @@
+name: Auto Update Blog Data
+on:
+  schedule:
+    - cron: '0 0 * * *' # تشغيل يومي
+  workflow_dispatch: # إمكانية التشغيل اليدوي
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+      - name: Run Scraper
+        run: python scraper.py
+      - name: Commit and Push
+        run: |
+          git config --global user.name 'Hajj-Bot-Automated'
+          git config --global user.email 'bot@noreply.github.com'
+          git add blog_data.json
+          git commit -m "تحديث تلقائي للمواضيع" || exit 0
+          git push
